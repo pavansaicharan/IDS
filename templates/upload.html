@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload & Predict - Network IDS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <i class="fas fa-shield-alt"></i> Network IDS
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('dashboard') }}">
+                            <i class="fas fa-home"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ url_for('upload') }}">
+                            <i class="fas fa-file-upload"></i> Upload
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('simulation') }}">
+                            <i class="fas fa-play-circle"></i> Simulation
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('logout') }}">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show"
+            role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="dashboard-title">
+                    <i class="fas fa-file-upload"></i> Upload & Predict
+                </h1>
+                <p class="text-muted">Upload a CSV file to get predictions from our machine learning models</p>
+            </div>
+        </div>
+
+        <!-- Upload Form -->
+        <div class="row mb-5">
+            <div class="col-md-8 mx-auto">
+                <div class="upload-box">
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-file-csv"></i> Select CSV File
+                            </label>
+                            <input type="file" class="form-control" name="file" accept=".csv" required>
+                            <small class="text-muted">Maximum file size: 16MB</small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-robot"></i> Select Model
+                            </label>
+                            <select class="form-select" name="model" required>
+                                <option value="rf">Random Forest (Recommended)</option>
+                                <option value="dt">Decision Tree</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-cloud-upload-alt"></i> Upload & Predict
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        {% if show_results %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <h2 class="section-title">
+                    <i class="fas fa-chart-bar"></i> Prediction Results
+                </h2>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <div class="stats-value">{{ stats.total_samples }}</div>
+                    <div class="stats-label">Total Samples</div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="stats-value">{{ stats.model_used }}</div>
+                    <div class="stats-label">Model Used</div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-icon">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="stats-value">{{ "%.2f"|format(stats.avg_confidence) }}%</div>
+                    <div class="stats-label">Avg Confidence</div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-icon">
+                        <i class="fas fa-download"></i>
+                    </div>
+                    <div class="stats-value">
+                        <a href="{{ url_for('static', filename='../uploads/' + stats.results_file) }}"
+                            class="btn btn-sm btn-success" download>
+                            <i class="fas fa-file-csv"></i> Download
+                        </a>
+                    </div>
+                    <div class="stats-label">Results CSV</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>#</th>
+                                <th>Prediction</th>
+                                <th>Confidence</th>
+                                {% for key in results[0].keys() if key not in ['Prediction', 'Confidence'] %}
+                                <th>{{ key }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in results[:50] %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>
+                                    <span
+                                        class="badge bg-{{ 'danger' if 'attack' in row.Prediction|string|lower else 'success' }}">
+                                        {{ row.Prediction }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar" role="progressbar"
+                                            style="width: {{ row.Confidence }}%">
+                                            {{ "%.1f"|format(row.Confidence) }}%
+                                        </div>
+                                    </div>
+                                </td>
+                                {% for key, value in row.items() if key not in ['Prediction', 'Confidence'] %}
+                                <td>{{ value }}</td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if results|length > 50 %}
+                <p class="text-muted text-center">Showing first 50 results. Download the CSV for complete results.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <h3>Prediction Distribution</h3>
+                <div class="prediction-stats">
+                    {% for prediction, count in stats.predictions.items() %}
+                    <div class="prediction-item">
+                        <span class="badge bg-{{ 'danger' if 'attack' in prediction|string|lower else 'success' }}">
+                            {{ prediction }}
+                        </span>
+                        <span class="count">{{ count }} samples</span>
+                        <span class="percentage">({{ "%.1f"|format((count / stats.total_samples) * 100) }}%)</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <footer class="footer mt-5">
+        <div class="container text-center">
+            <p class="mb-0">
+                <i class="fas fa-shield-alt"></i> Network IDS &copy; 2026
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

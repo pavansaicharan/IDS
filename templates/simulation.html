@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Simulation - Network IDS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <i class="fas fa-shield-alt"></i> Network IDS
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('dashboard') }}">
+                            <i class="fas fa-home"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('upload') }}">
+                            <i class="fas fa-file-upload"></i> Upload
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ url_for('simulation') }}">
+                            <i class="fas fa-play-circle"></i> Simulation
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('logout') }}">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="dashboard-title">
+                    <i class="fas fa-play-circle"></i> Live Simulation
+                </h1>
+                <p class="text-muted">Real-time network traffic analysis and intrusion detection</p>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="row mb-4">
+            <div class="col-md-8 mx-auto">
+                <div class="simulation-control">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-robot"></i> Select Model
+                        </label>
+                        <select class="form-select" id="modelSelect">
+                            <option value="rf">Random Forest (Recommended)</option>
+                            <option value="dt">Decision Tree</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-tachometer-alt"></i> Simulation Speed (ms)
+                        </label>
+                        <input type="range" class="form-range" id="speedControl" min="100" max="2000" value="500"
+                            step="100">
+                        <div class="text-center">
+                            <small class="text-muted">Speed: <span id="speedValue">500</span>ms per sample</small>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-success btn-lg" id="startBtn">
+                            <i class="fas fa-play"></i> Start Simulation
+                        </button>
+                        <button class="btn btn-warning btn-lg" id="pauseBtn" disabled>
+                            <i class="fas fa-pause"></i> Pause
+                        </button>
+                        <button class="btn btn-danger btn-lg" id="stopBtn" disabled>
+                            <i class="fas fa-stop"></i> Stop
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="sim-stats-card">
+                    <div class="sim-stats-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <div class="sim-stats-value" id="totalSamples">0</div>
+                    <div class="sim-stats-label">Total Samples</div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="sim-stats-card">
+                    <div class="sim-stats-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="sim-stats-value" id="processed">0</div>
+                    <div class="sim-stats-label">Processed</div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="sim-stats-card">
+                    <div class="sim-stats-icon">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="sim-stats-value" id="accuracy">0%</div>
+                    <div class="sim-stats-label">Accuracy</div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="sim-stats-card">
+                    <div class="sim-stats-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="sim-stats-value" id="avgConfidence">0%</div>
+                    <div class="sim-stats-label">Avg Confidence</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="progress" style="height: 30px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" id="progressBar"
+                        role="progressbar" style="width: 0%">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Current Prediction Display -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="current-prediction" id="currentPrediction">
+                    <h4><i class="fas fa-satellite-dish"></i> Current Sample</h4>
+                    <p class="text-muted">Start the simulation to see live predictions</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prediction History -->
+        <div class="row">
+            <div class="col-12">
+                <h3 class="section-title">
+                    <i class="fas fa-history"></i> Recent Predictions
+                </h3>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>#</th>
+                                <th>Prediction</th>
+                                <th>Actual</th>
+                                <th>Confidence</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTable">
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">No data yet...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer mt-5">
+        <div class="container text-center">
+            <p class="mb-0">
+                <i class="fas fa-shield-alt"></i> Network IDS &copy; 2026
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/simulation.js') }}"></script>
+</body>
+
+</html>

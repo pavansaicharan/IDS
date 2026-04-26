@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Network IDS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <i class="fas fa-shield-alt"></i> Network IDS
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ url_for('dashboard') }}">
+                            <i class="fas fa-home"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <span class="nav-link">
+                            <i class="fas fa-user"></i> {{ username }}
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('logout') }}">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show"
+            role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="dashboard-title">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </h1>
+                <p class="text-muted">Welcome back, {{ username }}! Choose an option below to get started.</p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Upload CSV Card -->
+            <div class="col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon upload-icon">
+                        <i class="fas fa-file-upload"></i>
+                    </div>
+                    <h3 class="feature-title">Upload & Predict</h3>
+                    <p class="feature-description">
+                        Upload a CSV file containing network traffic data and get instant predictions using our trained
+                        machine learning models.
+                    </p>
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check-circle"></i> Batch prediction</li>
+                        <li><i class="fas fa-check-circle"></i> Random Forest & Decision Tree</li>
+                        <li><i class="fas fa-check-circle"></i> Downloadable results</li>
+                        <li><i class="fas fa-check-circle"></i> Confidence scores</li>
+                    </ul>
+                    <a href="{{ url_for('upload') }}" class="btn btn-primary btn-lg w-100">
+                        <i class="fas fa-upload"></i> Upload CSV
+                    </a>
+                </div>
+            </div>
+
+            <!-- Live Simulation Card -->
+            <div class="col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon simulation-icon">
+                        <i class="fas fa-play-circle"></i>
+                    </div>
+                    <h3 class="feature-title">Live Simulation</h3>
+                    <p class="feature-description">
+                        Experience real-time intrusion detection with our live simulation feature. Watch the model
+                        analyze traffic patterns one by one.
+                    </p>
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check-circle"></i> Real-time prediction</li>
+                        <li><i class="fas fa-check-circle"></i> Interactive visualization</li>
+                        <li><i class="fas fa-check-circle"></i> Accuracy tracking</li>
+                        <li><i class="fas fa-check-circle"></i> Live statistics</li>
+                    </ul>
+                    <a href="{{ url_for('simulation') }}" class="btn btn-success btn-lg w-100">
+                        <i class="fas fa-rocket"></i> Start Simulation
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="info-box">
+                    <h4><i class="fas fa-info-circle"></i> About the System</h4>
+                    <p>
+                        This Network Intrusion Detection System uses advanced machine learning algorithms
+                        (Random Forest and Decision Tree) to identify potential security threats in network traffic.
+                        The models have been trained on comprehensive network data with multiple features including
+                        packet information, flow characteristics, and temporal patterns.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer mt-5">
+        <div class="container text-center">
+            <p class="mb-0">
+                <i class="fas fa-shield-alt"></i> Network IDS &copy; 2026 |
+                Powered by Flask & scikit-learn
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
